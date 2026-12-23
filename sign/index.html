@@ -242,10 +242,9 @@ body{font-family:'Poppins',sans-serif;background:var(--cream);color:var(--navy);
       </div>
     </div>
 
-    <!-- 2. SESSIONS -->
+    <!-- 2. WHAT'S INCLUDED -->
     <div class="sec d2">
-      <div class="sec-label">Section 2 &nbsp; Your Session Plan</div>
-      <div id="sessionsList"></div>
+      <div class="sec-label">Section 2 &nbsp; What's Included</div>
       <div style="background:#fff;border-radius:14px;padding:16px 18px;border:1px solid rgba(38,68,125,.06);box-shadow:0 2px 12px rgba(38,68,125,.05);margin-top:4px">
         <p style="font-size:12.5px;color:#6a7a9a;line-height:1.7"><strong style="color:var(--navy)">Included:</strong> our method (declutter, categorize, give everything a home, label), systems designed around how you live, and guidance so you can maintain it.<br><strong style="color:var(--navy)">Not included:</strong> organizing products (recommended after decluttering, purchased only with your approval), cleaning, heavy furniture moving, hauling fees, or repairs.</p>
       </div>
@@ -403,28 +402,13 @@ function init() {
   document.getElementById('dAddress').textContent = data.a || '';
   document.getElementById('dRef').textContent = data.r || '';
 
-  // Sessions
-  const list = document.getElementById('sessionsList');
-  (data.s || []).forEach((s, i) => {
-    list.innerHTML += `
-      <div class="session-card">
-        <div class="s-num">${i+1}</div>
-        <div class="s-body">
-          <p class="s-date">${s.d ? formatDate(s.d) : 'Date TBD'}</p>
-          <p class="s-space">${s.sp || 'Space TBD'}</p>
-          <p class="s-work">${s.w || ''}</p>
-        </div>
-      </div>`;
-  });
-
   // Pricing
-  const n = (data.s || []).length;
+  const n = data.ns || 0;
   const price = data.pr || 0;
-  const org = data.org || 1;
   const total = n * price;
   const deposit = total * 0.5;
   const balance = total - deposit;
-  document.getElementById('pLabel').textContent = `${n} session${n!==1?'s':''} × ${fmt(price)} (${org} organizer${org!==1?'s':''})`;
+  document.getElementById('pLabel').textContent = `${n} session${n!==1?'s':''} × ${fmt(price)}`;
   document.getElementById('pTotal').textContent = fmt(total);
   document.getElementById('pDeposit').textContent = fmt(deposit);
   document.getElementById('pBalance').textContent = fmt(balance);
@@ -520,11 +504,9 @@ function submitSignature() {
     clientPhone: data.p,
     clientAddress: data.a,
     proposalRef: data.r,
-    sessions: data.s,
     pricePerSession: data.pr,
-    organizers: data.org,
-    totalSessions: (data.s||[]).length,
-    totalPrice: (data.s||[]).length * (data.pr||0),
+    totalSessions: data.ns || 0,
+    totalPrice: (data.ns||0) * (data.pr||0),
     photoOption: selectedPhoto,
     photoAddon: addonChecked,
     signature: name,
