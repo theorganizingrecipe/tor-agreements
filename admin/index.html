@@ -146,19 +146,6 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.5) sepia(1)
     </div>
   </div>
 
-  <!-- SESSIONS -->
-  <div class="card d2">
-    <div class="card-header">
-      <div class="card-icon">📅</div>
-      <span class="card-title">Session Plan</span>
-    </div>
-    <div id="sessionsWrap"></div>
-    <button class="btn-add" type="button" onclick="addSession()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Add another session
-    </button>
-  </div>
-
   <!-- INVESTMENT -->
   <div class="card d3">
     <div class="card-header">
@@ -167,11 +154,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.5) sepia(1)
     </div>
     <div class="row">
       <div class="group">
-        <label>Organizers per session</label>
-        <select id="numOrganizers" onchange="updatePricing()">
-          <option value="1">1 professional organizer</option>
-          <option value="2" selected>2 professional organizers</option>
-        </select>
+        <label>Number of sessions</label>
+        <input type="number" id="numSessions" value="1" min="1" oninput="updatePricing()">
       </div>
       <div class="group">
         <label>Price per session ($)</label>
@@ -218,64 +202,16 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.5) sepia(1)
 </div>
 
 <script>
-let sessions = [];
-
-function addSession(date='', space='', work='') {
-  const id = Date.now() + Math.random();
-  sessions.push({id, date, space, work});
-  renderSessions();
-  updatePricing();
-}
-
-function removeSession(id) {
-  sessions = sessions.filter(s => s.id !== id);
-  renderSessions();
-  updatePricing();
-}
-
-function updateSession(id, field, value) {
-  const s = sessions.find(s => s.id === id);
-  if (s) s[field] = value;
-  updatePricing();
-}
-
-function renderSessions() {
-  const wrap = document.getElementById('sessionsWrap');
-  if (sessions.length === 0) { wrap.innerHTML = ''; return; }
-  wrap.innerHTML = sessions.map((s, i) => `
-    <div class="session-item">
-      <div class="session-header">
-        <div class="session-num">${i+1}</div>
-        <button class="btn-remove" onclick="removeSession(${s.id})" title="Remove session">×</button>
-      </div>
-      <div class="session-grid">
-        <div class="group" style="margin-bottom:0">
-          <label>Date</label>
-          <input type="date" value="${s.date}" oninput="updateSession(${s.id},'date',this.value)">
-        </div>
-        <div class="group" style="margin-bottom:0">
-          <label>Space</label>
-          <input type="text" value="${s.space}" placeholder="e.g. Kitchen, Closet" oninput="updateSession(${s.id},'space',this.value)">
-        </div>
-        <div class="group session-work" style="margin-bottom:0">
-          <label>What you'll do together</label>
-          <input type="text" value="${s.work}" placeholder="e.g. Declutter, categorize, and label your closet" oninput="updateSession(${s.id},'work',this.value)">
-        </div>
-      </div>
-    </div>`).join('');
-}
-
 function updatePricing() {
-  const n = sessions.length || 0;
+  const n = parseInt(document.getElementById('numSessions').value) || 0;
   const price = parseFloat(document.getElementById('pricePerSession').value) || 0;
-  const org = parseInt(document.getElementById('numOrganizers').value) || 1;
   const total = n * price;
   const deposit = total * 0.5;
   const balance = total - deposit;
   const fmt = v => '$' + v.toLocaleString('en-US', {minimumFractionDigits:2});
   document.getElementById('priceDisplay').innerHTML = `
     <div class="price-row">
-      <span>${n} session${n!==1?'s':''} × ${fmt(price)} (${org} organizer${org!==1?'s':''})</span>
+      <span>${n} session${n!==1?'s':''} × ${fmt(price)}</span>
       <strong>${fmt(total)}</strong>
     </div>
     <div class="price-row">
@@ -295,15 +231,13 @@ function generateLink() {
   const address = document.getElementById('clientAddress').value.trim();
   const ref     = document.getElementById('proposalRef').value.trim();
   const price   = parseFloat(document.getElementById('pricePerSession').value) || 0;
-  const org     = parseInt(document.getElementById('numOrganizers').value) || 1;
+  const ns      = parseInt(document.getElementById('numSessions').value) || 0;
 
   if (!name || !email) { alert('Client name and email are required.'); return; }
-  if (sessions.length === 0) { alert('Add at least one session before generating the link.'); return; }
 
   const data = {
     n: name, e: email, p: phone, a: address, r: ref,
-    pr: price, org: org,
-    s: sessions.map(s => ({ d: s.date, sp: s.space, w: s.work }))
+    pr: price, ns: ns
   };
 
   const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
@@ -336,7 +270,6 @@ function copyLink() {
 function openLink() { window.open(window._generatedUrl, '_blank'); }
 
 // Init
-addSession();
 updatePricing();
 </script>
 </body>
